@@ -9,11 +9,7 @@ class Database:
 
     async def connect(self) -> None:
         self.pool = await asyncpg.create_pool(
-            host=settings.db_host,
-            port=settings.db_port,
-            user=settings.db_user,
-            password=settings.db_password,
-            database=settings.db_name,
+            **settings.db_connection_kwargs,
             min_size=1,
             max_size=10,
         )
