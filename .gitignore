@@ -1,0 +1,13 @@
+# Sanal ortam
+.venv/
+
+# Python önbellek
+__pycache__/
+*.pyc
+
+# Gizli ayarlar - ASLA commit'lenmez
+.env
+
+# Editör ayarları
+.idea/
+.vscode/
