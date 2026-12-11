@@ -12,6 +12,10 @@ class Settings(BaseSettings):
     db_user: str
     db_password: str
 
+    jwt_secret_key: str
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 15
+
     @property
     def db_connection_kwargs(self) -> dict[str, str | int]:
         return {
