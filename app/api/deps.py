@@ -2,12 +2,26 @@ from typing import Annotated
 
 import asyncpg
 from fastapi import Depends
+from fastapi.security import OAuth2PasswordBearer
 
 from app.db.database import get_connection
 from app.repositories.user_repository import UserRepository
+from app.schemas.user import UserResponse
 from app.services.auth_service import AuthService
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
 DbConnection = Annotated[asyncpg.Connection, Depends(get_connection)] #alias
 
 async def get_auth_service(conn: DbConnection) -> AuthService:
     return AuthService(UserRepository(conn))
+
+AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
+
+async def get_current_user(
+        token: Annotated[str, Depends(oauth2_scheme)],
+        service: AuthServiceDep,
+) -> UserResponse:
+    return await service.get_user_from_token(token)
+
+CurrentUser = Annotated[UserResponse, Depends(get_current_user)]

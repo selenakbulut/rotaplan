@@ -6,6 +6,16 @@ class UserRepository:
     def __init__(self, conn: asyncpg.Connection) -> None:
         self.conn = conn
 
+    async def get_by_id(self, user_id: int) -> asyncpg.Record | None:
+        return await self.conn.fetchrow(
+            """
+            SELECT id, email, full_name, is_active, created_at, updated_at
+            FROM users
+            WHERE id = $1
+            """,
+            user_id,
+        )
+
     async def get_by_email(self, email: str) -> asyncpg.Record | None:
         return await self.conn.fetchrow(
             """ 
