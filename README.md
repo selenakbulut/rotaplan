@@ -23,7 +23,7 @@ Arkadaş gruplarının gezilerini birlikte planlayabildiği bir REST API: gezi o
 ## Yol haritası
 
 - [x] v0.1: Proje iskeleti, ayarlar, bağlantı havuzu, health endpoint
-- [ ] v0.2: Migration sistemi, kullanıcılar, JWT ile kimlik doğrulama
+- [x] v0.2: Migration sistemi, kullanıcılar, JWT ile kimlik doğrulama
 - [ ] v0.3: Gezi, gün ve mekân CRUD işlemleri
 - [ ] v0.4: Dış API entegrasyonları (hava durumu, döviz, konum)
 - [ ] v0.5: Paylaşım ve roller
