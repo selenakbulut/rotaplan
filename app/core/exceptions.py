@@ -32,3 +32,16 @@ class InvalidAuthTokenError(UnauthorizedError):
 
 class InactiveUserError(ForbiddenError):
     message = "Bu hesap devre dışı bırakılmış."
+
+class NotFoundError(AppError):
+    status_code = 404
+    message = "Kaynak bulunamadı."
+
+class UnprocessableError(AppError):
+    status_code = 422
+
+class TripNotFoundError(NotFoundError):
+    message = "Gezi bulunamadı."
+
+class InvalidTripDatesError(UnprocessableError):
+    message = "Bitiş tarihi başlangıç tarihinden önce olmaz."
