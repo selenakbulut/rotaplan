@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.api.v1 import auth, health, users
+from app.api.v1 import auth, health, trips, users
 from app.core.config import settings
 from app.core.exceptions import AppError
 from app.db.database import db
@@ -18,7 +18,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title=settings.app_name,
-    version="0.2.0",
+    version="0.3.0",
     debug=settings.debug,
     lifespan=lifespan,
 )
@@ -34,3 +34,4 @@ async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
 app.include_router(health.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(users.router, prefix="/api/v1")
+app.include_router(trips.router, prefix="/api/v1")
