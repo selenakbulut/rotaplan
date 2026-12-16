@@ -6,6 +6,7 @@ from fastapi.security import OAuth2PasswordBearer
 
 from app.db.database import get_connection
 from app.repositories.user_repository import UserRepository
+from app.repositories.refresh_token_repository import RefreshTokenRepository
 from app.schemas.user import UserResponse
 from app.services.auth_service import AuthService
 
@@ -14,7 +15,10 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 DbConnection = Annotated[asyncpg.Connection, Depends(get_connection)] #alias
 
 async def get_auth_service(conn: DbConnection) -> AuthService:
-    return AuthService(UserRepository(conn))
+    return AuthService(
+        user_repository=UserRepository(conn),
+        refresh_token_repository=RefreshTokenRepository(conn),
+    )
 
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
 
