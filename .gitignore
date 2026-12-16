@@ -11,3 +11,6 @@ __pycache__/
 # Editör ayarları
 .idea/
 .vscode/
+
+# Test önbelleği
+.pytest_cache/
