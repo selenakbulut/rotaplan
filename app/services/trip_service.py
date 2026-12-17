@@ -1,8 +1,9 @@
 from typing import Any
 
-from app.core.exceptions import InvalidTripDatesError, TripNotFoundError
+from app.core.exceptions import InvalidTripDatesError
 from app.repositories.trip_repository import TripRepository
 from app.schemas.trip import TripCreate, TripResponse, TripUpdate
+from app.services.access import get_owned_trip
 
 
 class TripService:
@@ -18,11 +19,11 @@ class TripService:
         return [TripResponse.model_validate(dict(row)) for row in rows]
 
     async def get_trip(self, trip_id: int, user_id: int) -> TripResponse:
-        trip = await self._get_owned_trip(trip_id, user_id)
+        trip = await get_owned_trip(self.trip_repository, trip_id, user_id)
         return TripResponse.model_validate(trip)
 
     async def update_trip(self, trip_id: int, user_id: int, data: TripUpdate) -> TripResponse:
-        current = await self._get_owned_trip(trip_id, user_id)
+        current = await get_owned_trip(self.trip_repository, trip_id, user_id)
         merged = {**current, **data.model_dump(exclude_unset=True)}
 
         if merged["end_date"] < merged["start_date"]:
@@ -39,11 +40,5 @@ class TripService:
         return TripResponse.model_validate(dict(row))
 
     async def delete_trip(self, trip_id: int, user_id: int) -> None:
-        await self._get_owned_trip(trip_id, user_id)
+        await get_owned_trip(self.trip_repository, trip_id, user_id)
         await self.trip_repository.delete(trip_id)
-
-    async def _get_owned_trip(self, trip_id: int, user_id: int) -> dict[str, Any]:
-        row = await self.trip_repository.get_by_id(trip_id)
-        if row is None or row["owner_id"] != user_id:
-            raise TripNotFoundError()
-        return dict(row)
