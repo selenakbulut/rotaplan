@@ -44,4 +44,4 @@ class TripNotFoundError(NotFoundError):
     message = "Gezi bulunamadı."
 
 class InvalidTripDatesError(UnprocessableError):
-    message = "Bitiş tarihi başlangıç tarihinden önce olmaz."
+    message = "Bitiş tarihi başlangıç tarihinden önce olamaz."
