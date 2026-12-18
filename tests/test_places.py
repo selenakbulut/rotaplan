@@ -128,3 +128,34 @@ def test_itinerary_includes_every_day_and_unscheduled_places(
     assert [p["name"] for p in body["days"][1]["places"]] == ["Kolezyum"]
     assert body["days"][-1]["date"] == "2027-03-16"
     assert [p["name"] for p in body["unscheduled"]] == ["Trastevere"]
+
+
+def test_trip_dates_cannot_exclude_existing_places(
+    client: TestClient, auth_headers: Callable[..., dict[str, str]]
+) -> None:
+    headers = auth_headers()
+    trip = create_trip(client, headers)
+    create_place(client, headers, trip["id"], visit_date="2027-03-15")
+
+    response = client.patch(
+        f"/api/v1/trips/{trip['id']}", json={"end_date": "2027-03-14"}, headers=headers
+    )
+
+    assert response.status_code == 409
+    unchanged = client.get(f"/api/v1/trips/{trip['id']}", headers=headers).json()
+    assert unchanged["end_date"] == "2027-03-16"
+
+
+def test_trip_dates_can_change_when_places_stay_inside(
+    client: TestClient, auth_headers: Callable[..., dict[str, str]]
+) -> None:
+    headers = auth_headers()
+    trip = create_trip(client, headers)
+    create_place(client, headers, trip["id"], visit_date="2027-03-13")
+
+    response = client.patch(
+        f"/api/v1/trips/{trip['id']}", json={"end_date": "2027-03-14"}, headers=headers
+    )
+
+    assert response.status_code == 200
+    assert response.json()["end_date"] == "2027-03-14"
