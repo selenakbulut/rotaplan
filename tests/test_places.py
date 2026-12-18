@@ -1,0 +1,110 @@
+from collections.abc import Callable
+from typing import Any
+from urllib import response
+
+from fastapi.testclient import TestClient
+
+from tests.helpers import create_trip
+
+
+def places_url(trip_id: int) -> str:
+    return f"/api/v1/trips/{trip_id}/places"
+
+
+def create_place(
+        client: TestClient, headers: dict[str, str], trip_id: int, **overrides: Any
+) -> dict[str, Any]:
+    payload = {"name": "Kolezyum", "visit_date": "2027-03-13", **overrides}
+    response = client.post(places_url(trip_id), json=payload, headers=headers)
+
+    assert response.status_code == 201
+    return response.json()
+
+
+def test_create_place_returns_place_linked_to_trip(
+    client: TestClient, auth_headers: Callable[..., dict[str, str]]
+) -> None:
+    headers = auth_headers()
+    trip = create_trip(client, headers)
+
+    place = create_place(client, headers, trip["id"], visit_time="10:00:00")
+
+    assert place["trip_id"] == trip["id"]
+    assert place["name"] == "Kolezyum"
+    assert place["visit_time"] == "10:00:00"
+
+
+def test_create_place_rejects_date_outside_trip(
+    client: TestClient, auth_headers: Callable[..., dict[str, str]]
+) -> None:
+    headers = auth_headers()
+    trip = create_trip(client, headers)
+
+    response = client.post(
+        places_url(trip["id"]),
+        json={"name": "Kolezyum", "visit_date": "2027-04-01"},
+        headers=headers,
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "Ziyaret tarihi gezinin tarih aralığında olmalıdır."
+
+
+def test_create_place_rejects_time_without_date(
+    client: TestClient, auth_headers: Callable[..., dict[str, str]]
+) -> None:
+    headers = auth_headers()
+    trip = create_trip(client, headers)
+
+    response = client.post(
+        places_url(trip["id"]),
+        json={"name": "Kolezyum", "visit_time": "10:00:00"},
+        headers=headers,
+    )
+
+    assert response.status_code == 422
+
+
+def test_place_is_not_accessible_through_another_trip(
+    client: TestClient, auth_headers: Callable[..., dict[str, str]]
+) -> None:
+    headers = auth_headers()
+    rome = create_trip(client, headers, title="Roma")
+    paris = create_trip(client, headers, title="Paris", destination="Paris")
+    place = create_place(client, headers, rome["id"])
+
+    response = client.get(f"{places_url(paris['id'])}/{place['id']}", headers=headers)
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Mekan bulunamadı."
+
+
+def test_other_user_cannot_access_places(
+    client: TestClient, auth_headers: Callable[..., dict[str, str]]
+) -> None:
+    owner = auth_headers(email="ayse@ornek.com")
+    stranger = auth_headers(email="mehmet@ornek.com")
+    trip = create_trip(client, owner)
+    create_place(client, owner, trip["id"])
+
+    response = client.get(places_url(trip["id"]), headers=stranger)
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Gezi bulunamadı."
+
+
+def test_update_rejects_clearing_date_when_time_is_set(
+    client: TestClient, auth_headers: Callable[..., dict[str, str]]
+) -> None:
+    headers = auth_headers()
+    trip = create_trip(client, headers)
+    place = create_place(client, headers, trip["id"], visit_time="10:00:00")
+
+    response = client.patch(
+        f"{places_url(trip['id'])}/{place['id']}",
+        json={"visit_date": None},
+        headers=headers,
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "Ziyaret saati için ziyaret tarihi de girilmelidir."
