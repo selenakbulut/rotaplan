@@ -43,7 +43,7 @@ class PlaceService:
         current = await self._get_place(trip_id, place_id)
         merged = {**current, **data.model_dump(exclude_unset=True)}
 
-        if merged['visit_date'] is not None and merged['visit_date'] is None:
+        if merged['visit_time'] is not None and merged['visit_date'] is None:
             raise VisitTimeWithoutDateError()
         self._check_visit_date(trip, merged['visit_date'])
 
