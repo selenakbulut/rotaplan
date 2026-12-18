@@ -1,22 +1,8 @@
 from collections.abc import Callable
 
 from fastapi.testclient import TestClient
+from tests.helpers import TRIPS_URL, VALID_TRIP, create_trip
 
-TRIPS_URL = "/api/v1/trips"
-
-VALID_TRIP = {
-    "title": "Bahar tatili",
-    "destination": "Roma",
-    "description": "Arkadaşlarla 5 gün",
-    "start_date": "2027-03-12",
-    "end_date": "2027-03-16",
-}
-
-
-def create_trip(client: TestClient, headers: dict[str, str], **overrides: str) -> dict:
-    response = client.post(TRIPS_URL, json={**VALID_TRIP, **overrides}, headers=headers)
-    assert response.status_code == 201
-    return response.json()
 
 
 def test_create_trip_sets_owner_from_token(
