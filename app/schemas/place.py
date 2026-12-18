@@ -1,5 +1,6 @@
 from datetime import date, datetime, time
 from typing import Self
+import datetime as dt
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -46,3 +47,13 @@ class PlaceResponse(BaseModel):
     visit_time: time | None
     created_at: datetime
     updated_at: datetime
+
+class ItineraryDay(BaseModel):
+    date: dt.date
+    day_number: int
+    places: list[PlaceResponse]
+
+class ItineraryResponse(BaseModel):
+    trip_id: int
+    days: list[ItineraryDay]
+    unscheduled: list[PlaceResponse]

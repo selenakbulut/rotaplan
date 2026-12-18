@@ -1,7 +1,8 @@
 from fastapi import APIRouter, status
 
-from app.api.deps import CurrentUser, TripServiceDep
+from app.api.deps import CurrentUser, TripServiceDep, PlaceServiceDep
 from app.schemas.trip import TripCreate, TripResponse, TripUpdate
+from app.schemas.place import ItineraryResponse
 
 
 router = APIRouter(prefix="/trips", tags=["trips"])
@@ -34,3 +35,9 @@ async def delete_trip(
         trip_id: int, current_user: CurrentUser, service: TripServiceDep
 ) -> None:
     await service.delete_trip(trip_id=trip_id, user_id=current_user.id)
+
+@router.get("/{trip_id}/itinerary")
+async def get_itinerary(
+        trip_id: int, current_user: CurrentUser, service: PlaceServiceDep
+) -> ItineraryResponse:
+    return await service.get_itinerary(trip_id=trip_id, user_id=current_user.id)

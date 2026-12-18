@@ -1,10 +1,11 @@
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
+from collections import defaultdict
 
 from app.core.exceptions import PlaceNotFoundError, VisitDateOutOfRangeError, VisitTimeWithoutDateError
 from app. repositories.place_repository import PlaceRepository
 from app.repositories.trip_repository import TripRepository
-from app.schemas.place import PlaceCreate, PlaceResponse, PlaceUpdate
+from app.schemas.place import PlaceCreate, PlaceResponse, PlaceUpdate, ItineraryDay, ItineraryResponse
 from app.services.access import get_owned_trip
 
 
@@ -62,6 +63,33 @@ class PlaceService:
         await self._get_place(trip_id, place_id)
 
         await self.place_repository.delete(place_id)
+
+    async def get_itinerary(self, trip_id: int, user_id: int) -> ItineraryResponse:
+        trip = await get_owned_trip(self.trip_repository, trip_id, user_id)
+        rows = await self.place_repository.list_by_trip(trip_id)
+
+        places_by_date: defaultdict[date, list[PlaceResponse]] = defaultdict(list)
+        unscheduled: list[PlaceResponse] = []
+        for row in rows:
+            place = PlaceResponse.model_validate(dict(row))
+            if place.visit_date is None:
+                unscheduled.append(place)
+            else:
+                places_by_date[place.visit_date].append(place)
+
+        total_days = (trip["end_date"] - trip["start_date"]).days + 1
+        days = []
+        for offset in range(total_days):
+            day = trip["start_date"] + timedelta(days=offset)
+            days.append(
+                ItineraryDay(
+                    date=day,
+                    day_number=offset + 1,
+                    places=places_by_date.get(day, []),
+                )
+            )
+
+        return ItineraryResponse(trip_id=trip_id, days=days, unscheduled=unscheduled)
 
     async def _get_place(self, trip_id: int, place_id: int) -> dict[str, Any]:
         row = await self.place_repository.get(trip_id, place_id)

@@ -108,3 +108,23 @@ def test_update_rejects_clearing_date_when_time_is_set(
 
     assert response.status_code == 422
     assert response.json()["detail"] == "Ziyaret saati için ziyaret tarihi de girilmelidir."
+
+
+def test_itinerary_includes_every_day_and_unscheduled_places(
+    client: TestClient, auth_headers: Callable[..., dict[str, str]]
+) -> None:
+    headers = auth_headers()
+    trip = create_trip(client, headers)
+    create_place(client, headers, trip["id"], name="Kolezyum", visit_date="2027-03-13")
+    create_place(client, headers, trip["id"], name="Trastevere", visit_date=None)
+
+    response = client.get(f"/api/v1/trips/{trip['id']}/itinerary", headers=headers)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert len(body["days"]) == 5
+    assert body["days"][0]["date"] == "2027-03-12"
+    assert body["days"][0]["places"] == []
+    assert [p["name"] for p in body["days"][1]["places"]] == ["Kolezyum"]
+    assert body["days"][-1]["date"] == "2027-03-16"
+    assert [p["name"] for p in body["unscheduled"]] == ["Trastevere"]
