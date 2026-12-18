@@ -159,3 +159,22 @@ def test_trip_dates_can_change_when_places_stay_inside(
 
     assert response.status_code == 200
     assert response.json()["end_date"] == "2027-03-14"
+
+
+def test_list_places_orders_by_date_then_time(
+    client: TestClient, auth_headers: Callable[..., dict[str, str]]
+) -> None:
+    headers = auth_headers()
+    trip = create_trip(client, headers)
+    create_place(client, headers, trip["id"], name="Tarihsiz", visit_date=None)
+    create_place(client, headers, trip["id"], name="14 Mart 09:00",
+                 visit_date="2027-03-14", visit_time="09:00:00")
+    create_place(client, headers, trip["id"], name="13 Mart 18:00",
+                 visit_date="2027-03-13", visit_time="18:00:00")
+    create_place(client, headers, trip["id"], name="13 Mart 10:00",
+                 visit_date="2027-03-13", visit_time="10:00:00")
+
+    response = client.get(places_url(trip["id"]), headers=headers)
+
+    names = [place["name"] for place in response.json()]
+    assert names == ["13 Mart 10:00", "13 Mart 18:00", "14 Mart 09:00", "Tarihsiz"]
