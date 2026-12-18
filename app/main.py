@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 from fastapi.encoders import  jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 
-from app.api.v1 import auth, health, trips, users
+from app.api.v1 import auth, health, places, trips, users
 from app.core.config import settings
 from app.core.exceptions import AppError
 from app.db.database import db
@@ -49,3 +49,4 @@ app.include_router(health.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(users.router, prefix="/api/v1")
 app.include_router(trips.router, prefix="/api/v1")
+app.include_router(places.router, prefix="/api/v1")
