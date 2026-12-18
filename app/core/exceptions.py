@@ -45,3 +45,18 @@ class TripNotFoundError(NotFoundError):
 
 class InvalidTripDatesError(UnprocessableError):
     message = "Bitiş tarihi başlangıç tarihinden önce olamaz."
+
+class PlaceNotFoundError(NotFoundError):
+    message = "Mekan bulunamadı."
+
+class VisitDateOutOfRangeError(UnprocessableError):
+    message = "Ziyaret tarihi gezinin tarih aralığında olmalıdır."
+
+class VisitTimeWithoutDateError(UnprocessableError):
+    message = "Ziyaret saati için ziyaret tarihi de girilmelidir."
+
+class TripDatesConflictError(ConflictError):
+    message = (
+        "Yeni tarih aralığının dışında kalan mekânlar var. "
+        "Önce bu mekânları silin, başka bir güne taşıyın ya da tarihlerini kaldırın."
+    )
