@@ -54,3 +54,9 @@ class VisitDateOutOfRangeError(UnprocessableError):
 
 class VisitTimeWithoutDateError(UnprocessableError):
     message = "Ziyaret saati için ziyaret tarihi de girilmelidir."
+
+class TripDatesConflictError(ConflictError):
+    message = (
+        "Yeni tarih aralığının dışında kalan mekânlar var. "
+        "Önce bu mekânları silin, başka bir güne taşıyın ya da tarihlerini kaldırın."
+    )

@@ -36,7 +36,10 @@ async def get_current_user(
 CurrentUser = Annotated[UserResponse, Depends(get_current_user)]
 
 async def get_trip_service(conn: DbConnection) -> TripService:
-    return TripService(TripRepository(conn))
+    return TripService(
+        trip_repository=TripRepository(conn),
+        place_repository=PlaceRepository(conn),
+    )
 
 TripServiceDep = Annotated[TripService, Depends(get_trip_service)]
 

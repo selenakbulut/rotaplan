@@ -87,3 +87,21 @@ class PlaceRepository:
 
     async def delete(self, place_id: int) -> None:
         await self.conn.execute("DELETE FROM places WHERE id = $1", place_id)
+
+    async def exists_outside_range(
+        self, trip_id: int, start_date: date, end_date: date
+    ) -> bool:
+        return await self.conn.fetchval(
+            """
+            SELECT EXISTS (
+                SELECT 1
+                FROM places
+                WHERE trip_id = $1
+                  AND visit_date IS NOT NULL
+                  AND (visit_date < $2 OR visit_date > $3)
+            )
+            """,
+            trip_id,
+            start_date,
+            end_date,
+        )
